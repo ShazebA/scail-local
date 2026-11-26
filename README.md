@@ -1,5 +1,7 @@
 # SCAIL Local: SCAIL-2 character replacement on Apple Silicon
 
+**Live demo (real results, no install):** https://scail-local.vercel.app — browse jobs generated on an M5 Pro, then install it to make your own.
+
 This is a fully local alternative to Wan 2.2 Animate Replace. You upload a video and a picture of a character. It replaces the selected person, full body, with that character and keeps the motion, camera, background and audio. It uses **SCAIL-2 14B** (GGUF Q5_K_M) running in **ComfyUI on MPS**, with native SAM3 tracking and SCAIL-2 conditioning nodes. A small FastAPI + React app sits on top. There are no cloud APIs.
 
 ```bash
