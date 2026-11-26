@@ -1,0 +1,805 @@
+{
+ "_doc": "API-format prompts produced by backend/workflow_builder.py. 'track' runs once per job (SAM3 -> SCAIL-2 colored masks), 'base' is segment 1, 'extend' is segment 2+. <...> are placeholders the backend fills.",
+ "track": {
+  "1": {
+   "class_type": "LoadVideo",
+   "inputs": {
+    "file": "<source_scaled.mkv>"
+   }
+  },
+  "2": {
+   "class_type": "GetVideoComponents",
+   "inputs": {
+    "video": [
+     "1",
+     0
+    ]
+   }
+  },
+  "3": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "<ref.png>"
+   }
+  },
+  "4": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "sam3.1_multiplex_fp16.safetensors"
+   }
+  },
+  "5": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "clip": [
+     "4",
+     1
+    ],
+    "text": "<person to replace>"
+   }
+  },
+  "6": {
+   "class_type": "SAM3_VideoTrack",
+   "inputs": {
+    "images": [
+     "2",
+     0
+    ],
+    "model": [
+     "4",
+     0
+    ],
+    "conditioning": [
+     "5",
+     0
+    ],
+    "detection_threshold": 0.5,
+    "max_objects": 1,
+    "detect_interval": 1
+   }
+  },
+  "7": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "clip": [
+     "4",
+     1
+    ],
+    "text": "<reference subject>"
+   }
+  },
+  "8": {
+   "class_type": "SAM3_VideoTrack",
+   "inputs": {
+    "images": [
+     "3",
+     0
+    ],
+    "model": [
+     "4",
+     0
+    ],
+    "conditioning": [
+     "7",
+     0
+    ],
+    "detection_threshold": 0.5,
+    "max_objects": 1,
+    "detect_interval": 1
+   }
+  },
+  "9": {
+   "class_type": "SCAIL2ColoredMask",
+   "inputs": {
+    "driving_track_data": [
+     "6",
+     0
+    ],
+    "ref_track_data": [
+     "8",
+     0
+    ],
+    "object_indices": "",
+    "sort_by": "left_to_right",
+    "replacement_mode": true
+   }
+  },
+  "10": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "9",
+     0
+    ],
+    "filename_prefix": "scail/track/mask"
+   }
+  },
+  "11": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "9",
+     1
+    ],
+    "filename_prefix": "scail/track/refmask"
+   }
+  }
+ },
+ "base": {
+  "1": {
+   "class_type": "LoadVideo",
+   "inputs": {
+    "file": "<pose_chunk.mkv>"
+   }
+  },
+  "2": {
+   "class_type": "GetVideoComponents",
+   "inputs": {
+    "video": [
+     "1",
+     0
+    ]
+   }
+  },
+  "3": {
+   "class_type": "ImageFromBatch",
+   "inputs": {
+    "image": [
+     "2",
+     0
+    ],
+    "batch_index": 0,
+    "length": 81
+   }
+  },
+  "4": {
+   "class_type": "ResizeImageMaskNode",
+   "inputs": {
+    "input": [
+     "3",
+     0
+    ],
+    "resize_type": "scale dimensions",
+    "resize_type.width": 480,
+    "resize_type.height": 832,
+    "resize_type.crop": "center",
+    "scale_method": "area"
+   }
+  },
+  "5": {
+   "class_type": "GetImageSize",
+   "inputs": {
+    "image": [
+     "4",
+     0
+    ]
+   }
+  },
+  "6": {
+   "class_type": "LoadVideo",
+   "inputs": {
+    "file": "<mask_chunk.mkv>"
+   }
+  },
+  "7": {
+   "class_type": "GetVideoComponents",
+   "inputs": {
+    "video": [
+     "6",
+     0
+    ]
+   }
+  },
+  "8": {
+   "class_type": "ImageFromBatch",
+   "inputs": {
+    "image": [
+     "7",
+     0
+    ],
+    "batch_index": 0,
+    "length": 81
+   }
+  },
+  "9": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "<ref.png>"
+   }
+  },
+  "10": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "<refmask.png>"
+   }
+  },
+  "11": {
+   "class_type": "UnetLoaderGGUF",
+   "inputs": {
+    "unet_name": "SCAIL-2-Q5_K_M.gguf"
+   }
+  },
+  "12": {
+   "class_type": "LoraLoaderModelOnly",
+   "inputs": {
+    "model": [
+     "11",
+     0
+    ],
+    "lora_name": "wan2.1_SCAIL_2_DPO_lora_bf16.safetensors",
+    "strength_model": 1.0
+   }
+  },
+  "13": {
+   "class_type": "LoraLoaderModelOnly",
+   "inputs": {
+    "model": [
+     "12",
+     0
+    ],
+    "lora_name": "lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors",
+    "strength_model": 0.8
+   }
+  },
+  "14": {
+   "class_type": "ModelSamplingSD3",
+   "inputs": {
+    "model": [
+     "13",
+     0
+    ],
+    "shift": 5.0
+   }
+  },
+  "15": {
+   "class_type": "CLIPLoader",
+   "inputs": {
+    "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+    "type": "wan",
+    "device": "default"
+   }
+  },
+  "16": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "clip": [
+     "15",
+     0
+    ],
+    "text": "<PROMPT>"
+   }
+  },
+  "17": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "clip": [
+     "15",
+     0
+    ],
+    "text": ""
+   }
+  },
+  "18": {
+   "class_type": "CLIPVisionLoader",
+   "inputs": {
+    "clip_name": "clip_vision_h.safetensors"
+   }
+  },
+  "19": {
+   "class_type": "CLIPVisionEncode",
+   "inputs": {
+    "clip_vision": [
+     "18",
+     0
+    ],
+    "image": [
+     "9",
+     0
+    ],
+    "crop": "none"
+   }
+  },
+  "20": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "Wan2_1_VAE_bf16.safetensors"
+   }
+  },
+  "21": {
+   "class_type": "WanSCAILToVideo",
+   "inputs": {
+    "positive": [
+     "16",
+     0
+    ],
+    "negative": [
+     "17",
+     0
+    ],
+    "vae": [
+     "20",
+     0
+    ],
+    "width": [
+     "5",
+     0
+    ],
+    "height": [
+     "5",
+     1
+    ],
+    "length": [
+     "5",
+     2
+    ],
+    "batch_size": 1,
+    "pose_video": [
+     "4",
+     0
+    ],
+    "pose_video_mask": [
+     "8",
+     0
+    ],
+    "reference_image": [
+     "9",
+     0
+    ],
+    "reference_image_mask": [
+     "10",
+     0
+    ],
+    "clip_vision_output": [
+     "19",
+     0
+    ],
+    "replacement_mode": true,
+    "pose_strength": 1.0,
+    "pose_start": 0.0,
+    "pose_end": 1.0,
+    "video_frame_offset": 0,
+    "previous_frame_count": 5
+   }
+  },
+  "22": {
+   "class_type": "BasicScheduler",
+   "inputs": {
+    "model": [
+     "13",
+     0
+    ],
+    "scheduler": "simple",
+    "steps": 6,
+    "denoise": 1.0
+   }
+  },
+  "23": {
+   "class_type": "KSamplerSelect",
+   "inputs": {
+    "sampler_name": "euler"
+   }
+  },
+  "24": {
+   "class_type": "SamplerCustom",
+   "inputs": {
+    "model": [
+     "14",
+     0
+    ],
+    "add_noise": true,
+    "noise_seed": 1,
+    "cfg": 1.0,
+    "positive": [
+     "21",
+     0
+    ],
+    "negative": [
+     "21",
+     1
+    ],
+    "sampler": [
+     "23",
+     0
+    ],
+    "sigmas": [
+     "22",
+     0
+    ],
+    "latent_image": [
+     "21",
+     2
+    ]
+   }
+  },
+  "25": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "24",
+     1
+    ],
+    "vae": [
+     "20",
+     0
+    ]
+   }
+  },
+  "26": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "25",
+     0
+    ],
+    "filename_prefix": "scail/seg"
+   }
+  }
+ },
+ "extend": {
+  "1": {
+   "class_type": "LoadVideo",
+   "inputs": {
+    "file": "<pose_chunk.mkv>"
+   }
+  },
+  "2": {
+   "class_type": "GetVideoComponents",
+   "inputs": {
+    "video": [
+     "1",
+     0
+    ]
+   }
+  },
+  "3": {
+   "class_type": "ImageFromBatch",
+   "inputs": {
+    "image": [
+     "2",
+     0
+    ],
+    "batch_index": 0,
+    "length": 81
+   }
+  },
+  "4": {
+   "class_type": "ResizeImageMaskNode",
+   "inputs": {
+    "input": [
+     "3",
+     0
+    ],
+    "resize_type": "scale dimensions",
+    "resize_type.width": 480,
+    "resize_type.height": 832,
+    "resize_type.crop": "center",
+    "scale_method": "area"
+   }
+  },
+  "5": {
+   "class_type": "GetImageSize",
+   "inputs": {
+    "image": [
+     "4",
+     0
+    ]
+   }
+  },
+  "6": {
+   "class_type": "LoadVideo",
+   "inputs": {
+    "file": "<mask_chunk.mkv>"
+   }
+  },
+  "7": {
+   "class_type": "GetVideoComponents",
+   "inputs": {
+    "video": [
+     "6",
+     0
+    ]
+   }
+  },
+  "8": {
+   "class_type": "ImageFromBatch",
+   "inputs": {
+    "image": [
+     "7",
+     0
+    ],
+    "batch_index": 0,
+    "length": 81
+   }
+  },
+  "9": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "<ref.png>"
+   }
+  },
+  "10": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "<refmask.png>"
+   }
+  },
+  "11": {
+   "class_type": "UnetLoaderGGUF",
+   "inputs": {
+    "unet_name": "SCAIL-2-Q5_K_M.gguf"
+   }
+  },
+  "12": {
+   "class_type": "LoraLoaderModelOnly",
+   "inputs": {
+    "model": [
+     "11",
+     0
+    ],
+    "lora_name": "wan2.1_SCAIL_2_DPO_lora_bf16.safetensors",
+    "strength_model": 1.0
+   }
+  },
+  "13": {
+   "class_type": "LoraLoaderModelOnly",
+   "inputs": {
+    "model": [
+     "12",
+     0
+    ],
+    "lora_name": "lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors",
+    "strength_model": 0.8
+   }
+  },
+  "14": {
+   "class_type": "ModelSamplingSD3",
+   "inputs": {
+    "model": [
+     "13",
+     0
+    ],
+    "shift": 5.0
+   }
+  },
+  "15": {
+   "class_type": "CLIPLoader",
+   "inputs": {
+    "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+    "type": "wan",
+    "device": "default"
+   }
+  },
+  "16": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "clip": [
+     "15",
+     0
+    ],
+    "text": "<PROMPT>"
+   }
+  },
+  "17": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "clip": [
+     "15",
+     0
+    ],
+    "text": ""
+   }
+  },
+  "18": {
+   "class_type": "CLIPVisionLoader",
+   "inputs": {
+    "clip_name": "clip_vision_h.safetensors"
+   }
+  },
+  "19": {
+   "class_type": "CLIPVisionEncode",
+   "inputs": {
+    "clip_vision": [
+     "18",
+     0
+    ],
+    "image": [
+     "9",
+     0
+    ],
+    "crop": "none"
+   }
+  },
+  "20": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "Wan2_1_VAE_bf16.safetensors"
+   }
+  },
+  "21": {
+   "class_type": "LoadVideo",
+   "inputs": {
+    "file": "<previous_5_frames.mkv>"
+   }
+  },
+  "22": {
+   "class_type": "GetVideoComponents",
+   "inputs": {
+    "video": [
+     "21",
+     0
+    ]
+   }
+  },
+  "23": {
+   "class_type": "WanSCAILToVideo",
+   "inputs": {
+    "positive": [
+     "16",
+     0
+    ],
+    "negative": [
+     "17",
+     0
+    ],
+    "vae": [
+     "20",
+     0
+    ],
+    "width": [
+     "5",
+     0
+    ],
+    "height": [
+     "5",
+     1
+    ],
+    "length": [
+     "5",
+     2
+    ],
+    "batch_size": 1,
+    "pose_video": [
+     "4",
+     0
+    ],
+    "pose_video_mask": [
+     "8",
+     0
+    ],
+    "reference_image": [
+     "9",
+     0
+    ],
+    "reference_image_mask": [
+     "10",
+     0
+    ],
+    "clip_vision_output": [
+     "19",
+     0
+    ],
+    "replacement_mode": true,
+    "pose_strength": 1.0,
+    "pose_start": 0.0,
+    "pose_end": 1.0,
+    "video_frame_offset": 0,
+    "previous_frame_count": 5,
+    "previous_frames": [
+     "22",
+     0
+    ]
+   }
+  },
+  "24": {
+   "class_type": "BasicScheduler",
+   "inputs": {
+    "model": [
+     "13",
+     0
+    ],
+    "scheduler": "simple",
+    "steps": 6,
+    "denoise": 1.0
+   }
+  },
+  "25": {
+   "class_type": "KSamplerSelect",
+   "inputs": {
+    "sampler_name": "euler"
+   }
+  },
+  "26": {
+   "class_type": "SamplerCustom",
+   "inputs": {
+    "model": [
+     "14",
+     0
+    ],
+    "add_noise": true,
+    "noise_seed": 1,
+    "cfg": 1.0,
+    "positive": [
+     "23",
+     0
+    ],
+    "negative": [
+     "23",
+     1
+    ],
+    "sampler": [
+     "25",
+     0
+    ],
+    "sigmas": [
+     "24",
+     0
+    ],
+    "latent_image": [
+     "23",
+     2
+    ]
+   }
+  },
+  "27": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "26",
+     1
+    ],
+    "vae": [
+     "20",
+     0
+    ]
+   }
+  },
+  "28": {
+   "class_type": "ImageFromBatch",
+   "inputs": {
+    "image": [
+     "27",
+     0
+    ],
+    "batch_index": 5,
+    "length": 4096
+   }
+  },
+  "29": {
+   "class_type": "ImageFromBatch",
+   "inputs": {
+    "image": [
+     "22",
+     0
+    ],
+    "batch_index": -1,
+    "length": 1
+   }
+  },
+  "30": {
+   "class_type": "ColorTransfer",
+   "inputs": {
+    "image_target": [
+     "28",
+     0
+    ],
+    "image_ref": [
+     "29",
+     0
+    ],
+    "method": "reinhard_lab",
+    "source_stats": "per_frame",
+    "strength": 1.0
+   }
+  },
+  "31": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "30",
+     0
+    ],
+    "filename_prefix": "scail/seg"
+   }
+  }
+ }
+}

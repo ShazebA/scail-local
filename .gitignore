@@ -1,0 +1,23 @@
+# large / generated
+inputs/*
+outputs/*
+temp/*
+logs/*
+!inputs/.gitkeep
+!outputs/.gitkeep
+!temp/.gitkeep
+!logs/.gitkeep
+tests/assets/*
+*.safetensors
+*.gguf
+*.part
+# env / build
+.venv/
+__pycache__/
+*.pyc
+frontend/node_modules/
+frontend/dist/
+.DS_Store
+config/hardware.json
+config/models.lock.json
+*.tsbuildinfo

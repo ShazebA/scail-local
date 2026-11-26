@@ -1,0 +1,9 @@
+# Backend deps (installed into the ComfyUI venv; the backend never runs inference itself)
+fastapi==0.165.0
+uvicorn[standard]
+python-multipart
+websocket-client==1.9.2
+psutil
+scipy
+numpy
+pillow
