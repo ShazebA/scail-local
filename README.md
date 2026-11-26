@@ -142,3 +142,11 @@ ComfyUI stays a separate checkout at `~/Repos/ComfyUI`, with weights in its `mod
 ## Fallbacks (not needed)
 
 SCAIL-2 ran end-to-end on MPS, so no fallback was installed. If a future update breaks it, these are the candidates, in order: Wan 2.2 Animate 14B GGUF in the same ComfyUI, `dtellz/spielberg` (MLX Wan Animate), and `lpalbou/mlx-gen` (Wan VACE 1.3B). All three do reference-guided replacement.
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE).
+
+That covers only this project's own code: the backend, frontend, scripts, tests and workflow JSON. The pieces it downloads or talks to keep their own licenses. ComfyUI is GPL-3.0 and runs as a separate process in its own checkout. ComfyUI-GGUF, the SCAIL-2, Wan 2.1, umt5, CLIP vision, LoRA and SAM3 weights, and the sample clip and character from Comfy-Org/workflow_templates each have their own terms. Check each model card before any commercial use.
+
+Contributions are welcome: open an issue or a pull request.
