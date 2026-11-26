@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
+import { DEMO, REPO_URL, NeedsInstall, demoApi, demoFileUrl } from "./demo";
 
 type Job = {
   id: string; created: number; status: string; stage: string; message: string; mode: string;
@@ -19,11 +20,60 @@ const STAGE_LABEL: Record<string, string> = {
 };
 
 const api = async (path: string, opts?: RequestInit) => {
+  if (DEMO) return demoApi(path, opts);
   const r = await fetch(path, opts);
   if (!r.ok) throw new Error((await r.text()) || r.statusText);
   return r.json();
 };
-const fileUrl = (id: string, name: string, v?: number) => `/api/jobs/${id}/file/${name}${v ? `?v=${v}` : ""}`;
+const fileUrl = (id: string, name: string, v?: number) =>
+  DEMO ? demoFileUrl(id, name) + (v ? `?v=${v}` : "") : `/api/jobs/${id}/file/${name}${v ? `?v=${v}` : ""}`;
+const dl = (url: string) => (DEMO ? url.replace(/\?.*$/, "") : url + (url.includes("?") ? "&" : "?") + "download=true");
+
+const ACTION_COPY: Record<string, string> = {
+  generate: "Generating runs SCAIL‑2 14B on your own GPU.",
+  upload: "Tracking and generating run SCAIL‑2 14B on your own GPU.",
+  regenerate: "Re‑rolling a seed runs SCAIL‑2 14B on your own GPU.",
+  cancel: "Jobs run on your own GPU.",
+  explore: "You've seen what it makes.",
+};
+
+function CopyLine({ cmd }: { cmd: string }) {
+  const [ok, setOk] = useState(false);
+  return (
+    <div className="cmd"><code>{cmd}</code>
+      <button onClick={() => { navigator.clipboard?.writeText(cmd).then(() => { setOk(true); setTimeout(() => setOk(false), 1200); }).catch(() => {}); }}>{ok ? "Copied" : "Copy"}</button>
+    </div>
+  );
+}
+
+function InstallModal({ reason, onClose }: { reason: string; onClose: () => void }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }, [onClose]);
+  return (
+    <div className="modal-bg" onClick={onClose}>
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="cta-title" onClick={(e) => e.stopPropagation()}>
+        <button className="close" onClick={onClose} aria-label="Close">×</button>
+        <span className="tag">This is a live demo</span>
+        <h3 id="cta-title">Run it on <span className="mark sm">your Mac.</span></h3>
+        <p>{ACTION_COPY[reason] || ACTION_COPY.explore} Install SCAIL Local and swap anyone for anyone. It's free, and it all runs locally.</p>
+        <ol className="steps">
+          <li><CopyLine cmd={`git clone ${REPO_URL}`} /></li>
+          <li><CopyLine cmd="cd scail-local && ./scripts/install.sh" /></li>
+          <li><CopyLine cmd="./scripts/start.sh" /></li>
+        </ol>
+        <ul className="reqs">
+          <li>Apple Silicon Mac</li><li>48 GB memory recommended (tested)</li><li>~30 GB free disk</li><li>Homebrew</li>
+        </ul>
+        <div className="modal-actions">
+          <a className="btn primary" href={REPO_URL} target="_blank" rel="noreferrer">View on GitHub →</a>
+          <button className="btn" onClick={onClose}>Keep exploring</button>
+        </div>
+      </div>
+    </div>
+  );
+}
 const fmtTime = (s?: number) => (s == null ? "–" : s < 60 ? `${s.toFixed(0)}s` : `${Math.floor(s / 60)}m ${Math.round(s % 60)}s`);
 
 const DEFAULT_PROMPT =
@@ -74,15 +124,35 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [audioOn, setAudioOn] = useState(true);
   const [view, setView] = useState<"result" | "compare">("result");
+  const [cta, setCta] = useState<string | null>(null);
+  const [nudge, setNudge] = useState(false);
+  const clicks = useRef(0);
+  const ctaShown = useRef(false);
+  const openCta = (reason: string) => { ctaShown.current = true; setNudge(false); setCta(reason); };
+
+  // Demo: after a few interactions, nudge visitors toward installing (once), without blocking them.
+  useEffect(() => {
+    if (!DEMO) return;
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as HTMLElement).closest(".modal, .nudge")) return;
+      clicks.current += 1;
+      if (clicks.current === 4 && !ctaShown.current) setNudge(true);
+      if (clicks.current === 9 && !ctaShown.current) openCta("explore");
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
 
   useEffect(() => {
     api("/api/presets").then((p) => { setPresets(p.presets); setRecommended(p.recommended); setPreset(p.recommended); }).catch((e) => setErr(String(e)));
+    if (DEMO) api("/api/jobs").then((js) => js[0] && loadJob(js[0]));
   }, []);
   const refresh = useCallback(() => {
+    if (DEMO && jobs.length) return;
     api("/api/jobs").then(setJobs).catch(() => {});
     api("/api/health").then(setHealth).catch(() => setHealth(null));
   }, []);
-  useEffect(() => { refresh(); const t = setInterval(refresh, 1500); return () => clearInterval(t); }, [refresh]);
+  useEffect(() => { refresh(); if (DEMO) return; const t = setInterval(refresh, 1500); return () => clearInterval(t); }, [refresh]);
 
   const job = jobs.find((j) => j.id === active) || null;
   const anyRunning = jobs.some((j) => RUNNING.has(j.status));
@@ -94,6 +164,7 @@ function App() {
 
   const submit = async (mode: "mask" | "full") => {
     setErr("");
+    if (DEMO) return openCta(mode === "full" ? "generate" : "upload");
     if (!video || !ref) return setErr("Add a source video and a reference character image.");
     setBusy(true);
     try {
@@ -111,7 +182,7 @@ function App() {
       const r = await api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
       if (r.id) setActive(r.id);
       refresh();
-    } catch (e: any) { setErr(e.message); }
+    } catch (e: any) { if (e instanceof NeedsInstall) openCta(e.action); else setErr(e.message); }
   };
   const loadJob = (j: Job) => {
     setActive(j.id);
@@ -136,10 +207,15 @@ function App() {
           <b>SCAIL&nbsp;Local</b>
         </div>
         <nav className="sys">
-          <span className={`pill ${health?.comfy ? "ok" : "bad"}`}><span className="led" />ComfyUI {health?.comfy ? "online" : "offline"}</span>
-          {health && <span className="pill">RAM {health.memory.used_gb}/{health.memory.total_gb} GB</span>}
-          {health && <span className="pill">Swap {health.memory.swap_used_gb} GB</span>}
-          {health?.hardware?.chip && <span className="pill dark">{health.hardware.chip}</span>}
+          {DEMO ? <>
+            <span className="pill ok"><span className="led" />Live demo · results made on an M5 Pro</span>
+            <button className="btn primary small" onClick={() => openCta("explore")}>Install free →</button>
+          </> : <>
+            <span className={`pill ${health?.comfy ? "ok" : "bad"}`}><span className="led" />ComfyUI {health?.comfy ? "online" : "offline"}</span>
+            {health && <span className="pill">RAM {health.memory.used_gb}/{health.memory.total_gb} GB</span>}
+            {health && <span className="pill">Swap {health.memory.swap_used_gb} GB</span>}
+          </>}
+          {!DEMO && health?.hardware?.chip && <span className="pill dark">{health.hardware.chip}</span>}
         </nav>
       </header>
 
@@ -149,6 +225,7 @@ function App() {
             <h1>Swap anyone<br />for <span className="mark">anyone.</span></h1>
             <p className="kicker">SCAIL‑2 character replacement · 100% local</p>
             <p className="lede">Drop in a clip and a character. The person you pick is replaced head‑to‑toe while the motion, camera, background and audio stay put. All on your Mac, no cloud.</p>
+            {DEMO && <div className="hero-cta"><button className="btn primary" onClick={() => openCta("explore")}>Run it on your Mac →</button><a className="btn" href={REPO_URL} target="_blank" rel="noreferrer">GitHub</a></div>}
           </div>
           <div className="stickers" aria-hidden>
             <span className="sticker s1 t-yellow">9:16</span>
@@ -250,8 +327,8 @@ function App() {
 
           {err && <div className="error">{err}</div>}
           <div className="actions">
-            <button className="btn" disabled={busy || !video || !ref} onClick={() => submit("mask")}>Preview mask</button>
-            <button className="btn primary" disabled={busy || !video || !ref} onClick={() => submit("full")}>Generate →</button>
+            <button className="btn" disabled={busy || (!DEMO && (!video || !ref))} onClick={() => submit("mask")}>Preview mask</button>
+            <button className="btn primary" disabled={busy || (!DEMO && (!video || !ref))} onClick={() => submit("full")}>Generate →</button>
           </div>
           {anyRunning && <p className="note">One job runs at a time to protect unified memory — new jobs queue up.</p>}
         </section>
@@ -306,7 +383,7 @@ function App() {
                         <button className={view === "compare" ? "on" : ""} onClick={() => setView("compare")}>Side by side</button>
                       </div>
                       <label className="check"><input type="checkbox" checked={audioOn} onChange={(e) => setAudioOn(e.target.checked)} /> Original audio</label>
-                      <a className="btn primary small" href={fileUrl(job.id, audioOn || !job.files.includes("output_silent.mp4") ? "output.mp4" : "output_silent.mp4") + "?download=true"}>Download MP4 ↓</a>
+                      <a className="btn primary small" download={DEMO ? `scail-${job.id}.mp4` : undefined} href={dl(fileUrl(job.id, audioOn || !job.files.includes("output_silent.mp4") ? "output.mp4" : "output_silent.mp4"))}>Download MP4 ↓</a>
                     </div>
                     {view === "result"
                       ? <div className="pair"><figure><video key={`o${v}`} src={fileUrl(job.id, "source")} controls muted loop playsInline /><figcaption>Original</figcaption></figure>
@@ -350,7 +427,15 @@ function App() {
           </div>
         </aside>
       </main>
-      <footer>Runs entirely on this Mac · ComfyUI + SCAIL‑2 · nothing leaves localhost</footer>
+      <footer>{DEMO ? <>Demo results generated locally on an M5 Pro · sample clip & character from Comfy‑Org/workflow_templates (MIT) · <a href={REPO_URL}>source on GitHub</a></> : "Runs entirely on this Mac · ComfyUI + SCAIL‑2 · nothing leaves localhost"}</footer>
+      {nudge && !cta && (
+        <div className="nudge" role="status">
+          <span><b>Liking it?</b> Make your own swaps — it's free and runs on your Mac.</span>
+          <button className="btn primary small" onClick={() => openCta("explore")}>Install it →</button>
+          <button className="x" aria-label="Dismiss" onClick={() => { setNudge(false); ctaShown.current = true; }}>×</button>
+        </div>
+      )}
+      {cta && <InstallModal reason={cta} onClose={() => setCta(null)} />}
     </div>
   );
 }

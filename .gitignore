@@ -21,3 +21,4 @@ frontend/dist/
 config/hardware.json
 config/models.lock.json
 *.tsbuildinfo
+.vercel

@@ -1,0 +1,237 @@
+[
+ {
+  "id": "20261126-161154-0c83",
+  "created": 1795727514.0,
+  "updated": 1795728474.0,
+  "finished": 1795728474.0,
+  "started": 1795727514.0,
+  "status": "completed",
+  "stage": "completed",
+  "message": "Done",
+  "mode": "full",
+  "settings": {
+   "width": 480,
+   "height": 832,
+   "frames": 81,
+   "overlap": 5,
+   "turbo": true,
+   "steps": null,
+   "cfg": null,
+   "unet": "SCAIL-2-Q5_K_M.gguf",
+   "tiled_vae": false,
+   "distill_lora_strength": 0.8,
+   "dpo_lora_strength": 1.0,
+   "relight_lora_strength": 0.0,
+   "pose_strength": 1.0,
+   "pose_start": 0.0,
+   "pose_end": 1.0,
+   "max_fps": 30,
+   "post": {},
+   "prompt": "A young woman with dark hair tied in a neat high bun, with a few loose strands framing her face, is dancing outdoors on a sunny coastal hillside. She has a normal-sized head and a slim face, with no hat, no headwear, and no oversized hair volume. She wears a fitted black long-sleeve crop top with a shoulder cutout, extremely baggy black cargo pants with straps and pockets, and chunky black combat boots. She performs energetic dance moves with one leg lifted and arms extended, moving naturally in front of a large tree, a small white stone house with a terracotta roof, and a bright blue sea under a clear sky with light clouds.",
+   "subject": "person",
+   "ref_subject": "person",
+   "preset": "balanced"
+  },
+  "progress": {
+   "elapsed": 960.0
+  },
+  "state": {
+   "width": 480,
+   "height": 832,
+   "fps": 24.0,
+   "plan": [
+    {
+     "index": 1,
+     "start": 0,
+     "length": 81,
+     "keep_from": 0,
+     "base": true,
+     "shot": 0,
+     "keep_count": 81
+    }
+   ],
+   "segment_times": {
+    "1": 960.0
+   },
+   "scene_cuts": [],
+   "track_key": "fb690c357dc3",
+   "mask_empty_frames": 0,
+   "output_info": {
+    "width": 480,
+    "height": 832,
+    "fps": 24.0,
+    "duration": 3.375,
+    "frames": 81,
+    "has_audio": true
+   }
+  },
+  "segments_done": 1,
+  "files": [
+   "comparison.mp4",
+   "mask_preview.mp4",
+   "output.mp4",
+   "output_silent.mp4",
+   "refmask.png"
+  ]
+ },
+ {
+  "id": "20261126-155504-8aa7",
+  "created": 1795726504.0,
+  "updated": 1795727493.1,
+  "finished": 1795727493.1,
+  "started": 1795726504.0,
+  "status": "completed",
+  "stage": "completed",
+  "message": "Done",
+  "mode": "full",
+  "settings": {
+   "width": 704,
+   "height": 1280,
+   "frames": 33,
+   "overlap": 5,
+   "turbo": true,
+   "steps": null,
+   "cfg": null,
+   "unet": "SCAIL-2-Q5_K_M.gguf",
+   "tiled_vae": true,
+   "distill_lora_strength": 0.8,
+   "dpo_lora_strength": 1.0,
+   "relight_lora_strength": 0.0,
+   "pose_strength": 1.0,
+   "pose_start": 0.0,
+   "pose_end": 1.0,
+   "max_fps": 30,
+   "post": {
+    "deflicker": true
+   },
+   "prompt": "A young woman with dark hair tied in a neat high bun, with a few loose strands framing her face, is dancing outdoors on a sunny coastal hillside. She has a normal-sized head and a slim face, with no hat, no headwear, and no oversized hair volume. She wears a fitted black long-sleeve crop top with a shoulder cutout, extremely baggy black cargo pants with straps and pockets, and chunky black combat boots. She performs energetic dance moves with one leg lifted and arms extended, moving naturally in front of a large tree, a small white stone house with a terracotta roof, and a bright blue sea under a clear sky with light clouds.",
+   "subject": "person",
+   "ref_subject": "person",
+   "preset": "high"
+  },
+  "progress": {
+   "elapsed": 989.1
+  },
+  "state": {
+   "width": 704,
+   "height": 1280,
+   "fps": 24.0,
+   "plan": [
+    {
+     "index": 1,
+     "start": 0,
+     "length": 33,
+     "keep_from": 0
+    }
+   ],
+   "segment_times": {
+    "1": 989.1
+   },
+   "scene_cuts": null,
+   "track_key": "92dee91893d5",
+   "mask_empty_frames": 0,
+   "output_info": {
+    "width": 704,
+    "height": 1280,
+    "fps": 24.0,
+    "duration": 1.375,
+    "frames": 33,
+    "has_audio": true
+   }
+  },
+  "segments_done": 1,
+  "files": [
+   "comparison.mp4",
+   "mask_preview.mp4",
+   "output.mp4",
+   "output_silent.mp4",
+   "refmask.png"
+  ]
+ },
+ {
+  "id": "20261126-144905-a332",
+  "created": 1795722545.0,
+  "updated": 1795723012.6,
+  "finished": 1795723012.6,
+  "started": 1795722545.0,
+  "status": "completed",
+  "stage": "completed",
+  "message": "Done",
+  "mode": "full",
+  "settings": {
+   "width": 320,
+   "height": 576,
+   "frames": 33,
+   "overlap": 5,
+   "turbo": true,
+   "steps": null,
+   "cfg": null,
+   "unet": "SCAIL-2-Q5_K_M.gguf",
+   "tiled_vae": false,
+   "distill_lora_strength": 0.8,
+   "dpo_lora_strength": 1.0,
+   "relight_lora_strength": 0.0,
+   "pose_strength": 1.0,
+   "pose_start": 0.0,
+   "pose_end": 1.0,
+   "max_fps": 24,
+   "post": {},
+   "prompt": "A young woman with dark hair tied in a neat high bun, with a few loose strands framing her face, is dancing outdoors on a sunny coastal hillside. She has a normal-sized head and a slim face, with no hat, no headwear, and no oversized hair volume. She wears a fitted black long-sleeve crop top with a shoulder cutout, extremely baggy black cargo pants with straps and pockets, and chunky black combat boots. She performs energetic dance moves with one leg lifted and arms extended, moving naturally in front of a large tree, a small white stone house with a terracotta roof, and a bright blue sea under a clear sky with light clouds.",
+   "subject": "person",
+   "ref_subject": "person",
+   "preset": "draft"
+  },
+  "progress": {
+   "elapsed": 467.6
+  },
+  "state": {
+   "width": 320,
+   "height": 576,
+   "fps": 24.0,
+   "plan": [
+    {
+     "index": 1,
+     "start": 0,
+     "length": 33,
+     "keep_from": 0
+    },
+    {
+     "index": 2,
+     "start": 28,
+     "length": 33,
+     "keep_from": 5
+    },
+    {
+     "index": 3,
+     "start": 56,
+     "length": 33,
+     "keep_from": 5
+    }
+   ],
+   "segment_times": {
+    "1": 172.4,
+    "2": 147.7,
+    "3": 147.5
+   },
+   "scene_cuts": null,
+   "track_key": "2aebce7e644b",
+   "mask_empty_frames": 0,
+   "output_info": {
+    "width": 320,
+    "height": 576,
+    "fps": 24.0,
+    "duration": 3.708333,
+    "frames": 89,
+    "has_audio": true
+   }
+  },
+  "segments_done": 3,
+  "files": [
+   "comparison.mp4",
+   "mask_preview.mp4",
+   "output.mp4",
+   "output_silent.mp4",
+   "refmask.png"
+  ]
+ }
+]

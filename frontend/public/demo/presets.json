@@ -1,0 +1,77 @@
+{
+  "_note": "Dimensions are multiples of 32, frame counts are 4n+1 (SCAIL-2 / Wan constraints). Architecture-specific values (shift 5, euler/simple, lightx2v 0.8, DPO 1.0, overlap 5) come from the official Comfy-Org workflow. 'recommended' is rewritten by scripts/check_hardware.py from measured benchmarks.",
+  "presets": {
+    "draft": {
+      "label": "Draft",
+      "description": "Quick test: 320x576, short segments, 6 distilled steps",
+      "settings": {
+        "width": 320,
+        "height": 576,
+        "frames": 33,
+        "overlap": 5,
+        "turbo": true,
+        "steps": null,
+        "cfg": null,
+        "unet": "SCAIL-2-Q5_K_M.gguf",
+        "tiled_vae": false,
+        "distill_lora_strength": 0.8,
+        "dpo_lora_strength": 1.0,
+        "relight_lora_strength": 0.0,
+        "pose_strength": 1.0,
+        "pose_start": 0.0,
+        "pose_end": 1.0,
+        "max_fps": 24,
+        "post": {}
+      }
+    },
+    "balanced": {
+      "label": "Balanced",
+      "description": "Short-form production: 480x832, 81-frame segments, 6 distilled steps (official turbo)",
+      "settings": {
+        "width": 480,
+        "height": 832,
+        "frames": 81,
+        "overlap": 5,
+        "turbo": true,
+        "steps": null,
+        "cfg": null,
+        "unet": "SCAIL-2-Q5_K_M.gguf",
+        "tiled_vae": false,
+        "distill_lora_strength": 0.8,
+        "dpo_lora_strength": 1.0,
+        "relight_lora_strength": 0.0,
+        "pose_strength": 1.0,
+        "pose_start": 0.0,
+        "pose_end": 1.0,
+        "max_fps": 30,
+        "post": {}
+      }
+    },
+    "high": {
+      "label": "High Quality",
+      "description": "Final render at 704x1280 (SCAIL-2's best replacement resolution), 33-frame segments to fit 48 GB. Very slow.",
+      "settings": {
+        "width": 704,
+        "height": 1280,
+        "frames": 33,
+        "overlap": 5,
+        "turbo": true,
+        "steps": null,
+        "cfg": null,
+        "unet": "SCAIL-2-Q5_K_M.gguf",
+        "tiled_vae": true,
+        "distill_lora_strength": 0.8,
+        "dpo_lora_strength": 1.0,
+        "relight_lora_strength": 0.0,
+        "pose_strength": 1.0,
+        "pose_start": 0.0,
+        "pose_end": 1.0,
+        "max_fps": 30,
+        "post": {
+          "deflicker": true
+        }
+      }
+    }
+  },
+  "recommended": "balanced"
+}
