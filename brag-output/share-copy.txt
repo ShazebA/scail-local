@@ -1,0 +1,4 @@
+Swap anyone for anyone. SCAIL Local replaces a person in any video with a character from one image, full body, keeping their moves, the camera, the background and the audio. It runs a 14B model entirely on your Mac.
+
+Try the live demo: https://scail-local.vercel.app
+Free & open source: https://github.com/ShazebA/scail-local

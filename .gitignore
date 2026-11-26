@@ -22,3 +22,4 @@ config/hardware.json
 config/models.lock.json
 *.tsbuildinfo
 .vercel
+brag-output*/work/
